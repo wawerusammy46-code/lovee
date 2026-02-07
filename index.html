@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Celebration</title>
+    <style>
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: #1a0000; 
+            overflow: hidden; color: #fff;
+            font-family: 'Georgia', serif;
+        }
+
+        #bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #4a0000 0%, #1a0000 100%);
+            z-index: 0;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* Hidden YouTube Container */
+        #video-container { position: absolute; top: -1000px; left: -1000px; }
+
+        #ui-layer {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            padding: 50px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            text-align: center;
+            z-index: 100;
+            width: 85%; max-width: 320px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            animation: floatUI 6s infinite ease-in-out;
+        }
+
+        @keyframes floatUI {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-50%, -54%); }
+        }
+
+        h2 { color: #ffd700; letter-spacing: 5px; font-size: 0.8rem; margin-bottom: 30px; text-transform: uppercase; }
+
+        input {
+            background: transparent; border: none; 
+            border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+            color: #fff; padding: 10px; width: 50%; 
+            text-align: center; font-size: 2.5rem; 
+            margin-bottom: 40px; outline: none;
+        }
+
+        #ignite-btn {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            color: #ffd700;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            padding: 18px 45px;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+        #counter {
+            position: absolute;
+            top: 40%; width: 100%; text-align: center; 
+            font-size: 8rem; font-weight: 100; color: #fff; opacity: 0; z-index: 10;
+        }
+
+        #wish-box {
+            position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center; display: none; z-index: 110; width: 90%;
+        }
+
+        .gold-title { color: #ffd700; letter-spacing: 12px; font-size: 2rem; font-weight: 100; }
+        
+        .love-emoji {
+            position: absolute;
+            top: -60px;
+            font-size: 2.5rem;
+            z-index: 105;
+            pointer-events: none;
+            animation: driftFall linear forwards;
+        }
+
+        @keyframes driftFall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(110vh) translateX(var(--drift)) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-overlay"></div>
+    <canvas id="canvas"></canvas>
+
+    <div id="video-container">
+        <div id="player"></div>
+    </div>
+
+    <div id="ui-layer">
+        <h2>Enter the Age</h2>
+        <input type="number" id="ageInput" inputmode="numeric">
+        <br>
+        <button id="ignite-btn" onclick="startGala()">Begin Gala</button>
+    </div>
+
+    <div id="counter">0</div>
+
+    <div id="wish-box">
+        <h1 class="gold-title">HAPPY BIRTHDAY</h1>
+        <p style="color: rgba(255,215,0,0.6); letter-spacing: 5px; font-size: 12px; margin-top: 25px;">YOU ARE SO LOVED</p>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let age = 0;
+        let count = 0;
+        let player;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0',
+                videoId: 'S8WkfHEjxP0',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1 },
+            });
+        }
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function startGala() {
+            const val = document.getElementById('ageInput').value;
+            if (!val || val < 1) return;
+            age = parseInt(val);
+            
+            if(player && player.playVideo) player.playVideo();
+
+            document.getElementById('ui-layer').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('ui-layer').style.display = 'none';
+                document.getElementById('counter').style.opacity = '1';
+                startCounting();
+            }, 1000);
+        }
+
+        function startCounting() {
+            if (count < age) {
+                count++;
+                document.getElementById('counter').innerText = count;
+                createFirework();
+                setTimeout(startCounting, 1200); 
+            } else {
+                setTimeout(showFinal, 1000);
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('counter').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('wish-box').style.display = 'block';
+                setInterval(spawnLove, 300);
+                setInterval(createFirework, 2500);
+            }, 500);
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const force = Math.random() * 12 + 4;
+                this.vel = { x: Math.cos(angle) * force, y: Math.sin(angle) * force };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+            update() {
+                this.vel.x *= this.friction; this.vel.y *= this.friction;
+                this.x += this.vel.x; this.y += this.vel.y;
+                this.alpha -= 0.01; 
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function createFirework() {
+            const x = canvas.width / 2;
+            const y = canvas.height / 2.5;
+            const colors = ['#ffd700', '#ffffff', '#ff3366', '#ff99cc'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 150; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function spawnLove() {
+            const emojis = ['🥰','😘','🤩','😋','😛','💗','♥️','💝','💖'];
+            const e = document.createElement('div');
+            e.className = 'love-emoji';
+            e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            e.style.left = Math.random() * 100 + 'vw';
+            // Custom drift property for randomized diagonal falling
+            const driftValue = (Math.random() * 200 - 100) + 'px';
+            e.style.setProperty('--drift', driftValue);
+            e.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 6000);
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(26, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => p.alpha > 0);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
